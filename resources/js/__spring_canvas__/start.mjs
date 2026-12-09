@@ -1,0 +1,10 @@
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "../../..");
+const port = process.env.PORT || "5173";
+const env = { ...process.env, VITE_LOCAL_DEV: "true", VITE_HTTP_PROXY_TARGET: "http://127.0.0.1:9" };
+const child = spawn(process.execPath, [path.join(root, "node_modules/vite-plus/bin/vp"), "dev", "--port", port, "--host", "127.0.0.1", "--strictPort"], { cwd: root, env, stdio: "inherit" });
+child.on("exit", (c) => process.exit(c ?? 0));
+process.on("SIGTERM", () => child.kill("SIGTERM"));
