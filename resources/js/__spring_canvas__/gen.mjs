@@ -1,0 +1,17 @@
+import fs from "node:fs";
+const svg = (c, w = 400) =>
+	"data:image/svg+xml;utf8," +
+	encodeURIComponent(
+		`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${w}' viewBox='0 0 400 400'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c[0]}'/><stop offset='0.6' stop-color='${c[1]}'/><stop offset='1' stop-color='${c[2]}'/></linearGradient></defs><rect width='400' height='400' fill='url(#s)'/><circle cx='280' cy='150' r='36' fill='#fff1c9' opacity='0.85'/><path d='M0 290 L100 200 L180 265 L280 170 L400 280 L400 400 L0 400Z' fill='#1d2b45' opacity='0.9'/></svg>`,
+	);
+const R = (e) => ({ can_edit: e, can_share: e, can_share_with_users: e, can_download: true, can_upload: e, can_move: e, can_move_content: e, can_merge: e, can_delete: e, can_transfer: e, can_access_original: true, can_pasword_protect: e, can_import_from_server: e, can_make_purchasable: false, can_view_album_people: false, can_trigger_scan: e, can_assign_face: false, can_batch_face_ops: false });
+const pal = [["#1f3a5f", "#5b8fb9", "#b6d4e8"], ["#283e6b", "#e0845a", "#f6c98b"], ["#16352b", "#4f8f6b", "#c4e0b8"], ["#3a1f4a", "#b05a8c", "#f2b8c6"], ["#12263a", "#3d7ea6", "#9fd3e6"], ["#4a2c1a", "#c98a4b", "#f4dca8"], ["#202a44", "#6f7fb5", "#d3d9f2"], ["#233b2e", "#8aa05a", "#eadfa0"]];
+const titles = ["Lofoten Winter", "Dolomites Sunrise", "Patagonia Trek", "Tokyo Nights", "Iceland Coast", "Sahara Dunes", "Alpine Lakes", "Autumn in Vermont"];
+const subs = ["Jan 2024", "Jul 2023", "Feb 2023", "Oct 2022", "Aug 2022", "Mar 2022", "Jun 2021", "Oct 2020"];
+const cnt = [24, 58, 112, 76, 41, 33, 67, 90];
+const mk = (id, title, i, o) => ({ id, title, description: null, thumb: { id: "t" + id, mime_type: "image/jpeg", thumb: svg(pal[i % 8]), thumb2x: svg(pal[i % 8], 800), placeholder: null }, is_nsfw: false, is_pinned: false, is_public: false, is_link_required: false, is_password_required: false, is_locked: false, is_tag_album: false, is_person_album: false, has_subalbum: false, num_subalbums: 0, num_photos: 10, created_at: "2024-01-12T10:00:00+00:00", formatted_min_max: null, owner: null, rights: R(false), timeline: null, ...o });
+const albums = titles.map((t, i) => mk("alb" + String(i + 1).padStart(21, "0"), t, i, { is_pinned: i < 2, is_public: i % 2 === 0, has_subalbum: i === 0, num_subalbums: i === 0 ? 3 : 0, num_photos: cnt[i], formatted_min_max: subs[i], owner: "lychee", rights: R(true) }));
+const smart = ["unsorted", "recent", "highlighted"].map((n, i) => mk(n, n[0].toUpperCase() + n.slice(1), i + 3, { num_photos: 12 + i * 9 }));
+const config = { is_album_timeline_enabled: false, is_search_accessible: true, show_keybinding_help_button: true, album_thumb_css_aspect_ratio: "aspect-square", back_button_enabled: false, back_button_text: "", back_button_url: "", timeline_album_granularity: "default", header_image_url: "", is_header_bar_transparent: false, is_header_bar_gradient: false, shared_albums_visibility_mode: "show", is_tag_albums_separate_category_enabled: false, is_person_albums_separate_category_enabled: false };
+const rr = { can_edit: true, can_upload: true, can_share_with_users: true, can_see_live_metrics: true, can_import_from_server: true, can_highlight: true };
+fs.writeFileSync("__spring_canvas__/albums.json", JSON.stringify({ smart_albums: smart, tag_albums: [], person_albums: [], pinned_albums: albums.filter((a) => a.is_pinned), albums, shared_albums: [], config, rights: rr }));
